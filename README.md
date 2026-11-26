@@ -1,4 +1,4 @@
-Manejo del fronend con Angular 22, bootstarp, type script (node.js) para el registro de solicitudes de internación
+Manejo del frontend con Angular 22, bootstarp, type script (node.js) para el registro de solicitudes de internación
 
 Solicitudes de internación
 1. Componente para la infoemación de los requisitos para cargar una solicitud
