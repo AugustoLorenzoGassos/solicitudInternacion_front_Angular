@@ -1,4 +1,4 @@
-Contiene el frontend del las solicitudes de internación en Angukar 22 con HTML 5, bootstarp y type script (node.js)
+Contiene el frontend del las solicitudes de internación en Angular 22 con HTML 5, bootstarp y type script (node.js)
 
 Solicitude de internación
 1. componente index - Presenta los requisitos para poder registrar una solicitud de internación
