@@ -1,0 +1,211 @@
+<div class="container py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Validación y Dictamen de Solicitud</h4>
+  </div>
+
+  @if (cargando()) {
+    <div class="alert alert-info">Cargando información de la solicitud...</div>
+  } @else if (error() && !solicitud()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  } @else if (solicitud(); as sol) {
+    @if (mensajeExito()) {
+      <div class="alert alert-success">{{ mensajeExito() }}</div>
+    }
+   <!-- @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }-->
+    <!-- sección para el cadr con la infoemación de la solicitud y la información para dictaminar -->
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-md-6">
+        <div class="card shadow-sm mb-3">
+          <div class="card-header bg-light fw-semibold">
+            Datos de la solicitud #{{ sol.idSolicitudInternacion }}
+          </div>
+          <div class="card-body">
+            <div class="row g-2 small">
+                <div class="col-12">
+                    <span class="text-muted d-block">Solicitante (UPP)</span>
+                    <strong>{{ sol.nombreSolicitante || '—' }}</strong>                    
+                </div>
+              <div class="col-md-6">
+                <span class="text-muted d-block">Correo electrónico</span>
+                <strong>{{ sol.correoElectronico || '—' }}</strong>
+              </div>
+              <div class="col-md-6">
+                <span class="text-muted d-block">Celular</span>
+                <strong>{{ sol.numeroCelular || '—' }}</strong>
+              </div>
+              <div class="col-md-6">
+                <span class="text-muted d-block">Origen (UPP)</span>
+                <strong>{{ sol.origen || '—' }}</strong>
+              </div>
+              <div class="col-md-6">
+                <span class="text-muted d-block">Destino (UPP)</span>
+                <strong>{{ sol.destino || '—' }}</strong>
+              </div>
+              <div class="col-md-4">
+                <span class="text-muted d-block">Motivo de traslado</span>
+                <strong>{{ sol.descMotivoTraslado || '—' }}</strong>
+              </div>              
+              <div class="col-md-4">
+                <span class="text-muted d-block">Guía de traslado</span>
+                <strong>{{ sol.guiaTraslado || '—' }}</strong>
+              </div>
+              <div class="col-md-4">
+                <span class="text-muted d-block">Folio REEMO</span>
+                <strong>{{ sol.folioReemo || '—' }}</strong>
+              </div>
+
+              <div class="col-md-4">
+                <span class="text-muted d-block">Tipo de ganado</span>
+                <strong>{{ sol.descTipoGanado || '—' }}</strong>
+              </div>
+              <div class="col-md-4">
+                <span class="text-muted d-block">Hembras</span>
+                <strong>{{ sol.hembrasMovilizar ?? 0 }}</strong>
+              </div>
+              <div class="col-md-4">
+                <span class="text-muted d-block">Machos</span>
+                <strong>{{ sol.machosMovilizar ?? 0 }}</strong>
+              </div>
+
+              <div class="col-md-4">
+                <span class="text-muted d-block">Certificado zoosanitario</span>
+                <strong>{{ sol.certificadoMovilizacion || "-" }}</strong>
+              </div>
+              <div class="col-md-4">
+                <span class="text-muted d-block">Dictamen negativo de Tb</span>
+                <strong>{{ sol.dictamenTb || "-" }}</strong>
+              </div>
+              <div class="col-md-4">
+                <span class="text-muted d-block">Dictamen negativo de Br</span>
+                <strong>{{ sol.dictamenBr || "-" }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="col-12 col-md-6">
+        <div class="card shadow-sm">
+          <div class="card-header bg-light fw-semibold">
+            Resolución / Dictamen
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label for="decisionDictamen" class="form-label">Dictamen</label>
+              <select
+                id="decisionDictamen"
+                class="form-select"
+                [ngModel]="decision()"
+                (ngModelChange)="decision.set($event)"
+              >
+                <option value="">Selecciona una opción...</option>
+                <option value="APROBADA">Aprobar solicitud</option>
+                <option value="RECHAZADA">Rechazar solicitud</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="observacionesDictamen" class="form-label">Observaciones</label>
+              <textarea
+                id="observacionesDictamen"
+                rows="4"
+                class="form-control"
+                placeholder="Indica observaciones de documentos o motivo del dictamen..."
+                [ngModel]="observaciones()"
+                (ngModelChange)="observaciones.set($event)"
+              ></textarea>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="guardando()"
+                (click)="guardarDictamen()"
+              >
+                {{ guardando() ? 'Guardando...' : 'Guardar dictamen' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    @if (error()) {
+      <div class="alert alert-warning text-center"><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error() }}</div>
+    }    
+    <!-- Sección para mostrar los documentos -->
+    <div class="row g-3 mb-2 mb-md-0">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-light fw-semibold">
+            Documentos adjuntos para revisión
+          </div>
+          <div class="card-body">
+            @if (documentos().length>0){
+              <div class="d-flex flex-wrap gap-3">
+                @for (doc of documentos(); track doc.idDocumento) {
+                  <div class="card" style="width: 15.5rem; max-width: 100%;">
+                    <div class="card-header">
+                      <i class="bi bi-file-earmark-text me-2"></i>
+                      {{ doc.tipoDocumento ?? doc.nombreDocumento }}
+                    </div>
+                    <div class="card-body">
+                      <p class="card-text mb-2">
+                        <small class="text-muted">
+                          <strong>Fecha de carga:</strong>
+                          {{ doc.fechaCarga ? (doc.fechaCarga | date:'shortDate') : 'N/A' }}
+                        </small>
+                      </p>
+                      @if (doc.tipoMime === 'application/pdf') {
+                        <iframe
+                          [src]="obtenerUrlSegura(doc.nombreDocumento)"
+                          class="w-100 mb-2"
+                          style="height: 180px; border: 1px solid #dee2e6;"
+                          title="Vista previa del documento">
+                        </iframe>
+                      } @else {
+                        <img
+                          [src]="'https://localhost:7114/api/SolicitudInternacionDocumentos/obtener-documento/' + doc.nombreDocumento"
+                          [alt]="doc.nombreDocumento"
+                          class="img-fluid rounded mb-2" />
+                      }
+                      <a
+                        [href]="'https://localhost:7114/api/SolicitudInternacionDocumentos/obtener-documento/' + doc.nombreDocumento"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-sm btn-primary">
+                        Ver Documento
+                      </a>
+                      <div class="form-check form-switch pt-2">
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          role="switch"
+                          [id]="'switchDoc-' + doc.idSolicitudInternacionDocumento"
+                          [checked]="doc.statusDocumento"
+                          (change)="cambiarEstatusDocumento(doc.idSolicitudInternacionDocumento, $event)" 
+                          />
+                        <label
+                          class="form-check-label fw-semibold"
+                          [class.text-success]="doc.statusDocumento === true"
+                          [class.text-danger]="doc.statusDocumento === false"
+                          [for]="'switchDoc-' + doc.idSolicitudInternacionDocumento">
+                          {{ doc.statusDocumento ? 'Documento válido' : 'Documento inválido' }}
+                        </label>
+                      </div>
+                    </div>
+                  </div> 
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="btn btn btn-outline-ligth btn-hover-light my-3" (click)="cargarLisraSolicitudes()">
+      <i class="bi bi-list"></i> Regresar a la lista
+    </button>
+  }
+</div>

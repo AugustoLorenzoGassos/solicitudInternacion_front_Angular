@@ -1,0 +1,601 @@
+<div class="container py-4">
+  <form #formSolicitud="ngForm" (ngSubmit)="guardarYContinuar()" novalidate>
+    <div class="card shadow-sm">
+      <div class="card-header bg-secondary bg-gradient text-white rounded-top-2">
+        <h4 class="m-0">
+          <i class="bi bi-file-earmark-text me-2"></i>
+          Permisos de internación
+        </h4>
+      </div>
+
+      <div class="card-body p-3 p-md-4">
+        <!-- Fecha de solicitud -->
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label for="fechaSolicitud" class="form-label">Fecha de Solicitud:</label>
+            <input
+              id="fechaSolicitud"
+              name="fechaSolicitud"
+              #fechaCtrl="ngModel"
+              type="date"
+              class="form-control"
+              [class.is-invalid]="fechaCtrl.invalid && (fechaCtrl.touched || formSolicitud.submitted)"
+              [(ngModel)]="modelo.fechaSolicitud"
+              required
+            />
+            @if (fechaCtrl.invalid && (fechaCtrl.touched || formSolicitud.submitted)) {
+              <div class="invalid-feedback">La fecha de solicitud es obligatoria.</div>
+            }            
+          </div>
+        </div>
+        <!-- Origen y Destino -->
+        <div class="row mt-3 g-3">
+          <div class="col-12 col-md-6 p-2">
+            <h5 class="w-100 text-center border-bottom pb-2 mb-3">Datos del origen</h5>
+            <div class="input-group">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                title="Validar clave de UPP/PSG del origen"
+                (click)="consultarClaveUpp(modelo.origen, 'O')"
+              >
+                <i class="bi bi-check-lg"></i>
+              </button>
+              <input
+                type="text"
+                id="txtUPPOrigen"
+                name="origen"
+                #origenCtrl="ngModel"
+                class="form-control"
+                [class.is-invalid]="origenCtrl.invalid && (origenCtrl.touched || formSolicitud.submitted)"
+                placeholder="Clave de UPP/PSG del origen"
+                [(ngModel)]="modelo.origen"
+                required
+              />
+            </div>
+            @if (origenCtrl.invalid && (origenCtrl.touched || formSolicitud.submitted)) {
+              <div class="text-danger small mt-1">Ingresa la clave de UPP/PSG de origen.</div>
+            }            
+            @if (datosUppOrigen) {
+              <div class="card mt-2">
+                <div class="card-body py-2 small">
+                  <div><strong>Productor:</strong> {{ datosUppOrigen.nombreProductor }}</div>
+                  <div><strong>Predio:</strong> {{ datosUppOrigen.nombrePredio }}</div>
+                  <div><strong>Ubicación:</strong> {{ datosUppOrigen.ubicacion }}</div>
+                  <div>
+                    <strong>Municipio / Localidad:</strong>
+                    {{ datosUppOrigen.nombreMunicipio }} - {{ datosUppOrigen.nombreLocalidad }}
+                  </div>
+                  <div><strong>Estado:</strong> {{ datosUppOrigen.nombreEstado }}</div>
+                  <div>
+                    <strong>Zona:</strong> {{ datosUppOrigen.tipoZona }} |
+                    <strong>Estatus:</strong> {{ datosUppOrigen.tipoEstatus }}
+                  </div>
+                </div>
+              </div>
+            }
+            @if (alertaOrigen) {
+              <div class="alert alert-success mt-2 mb-0 text-center py-2">
+                {{ alertaOrigen }}
+              </div>
+            }
+          </div>
+
+          <div class="col-12 col-md-6 p-2">
+            <h5 class="w-100 text-center border-bottom pb-2 mb-3">Datos del destino</h5>
+            <div class="input-group">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                title="Validar clave de UPP/PSG del destino"
+                (click)="consultarClaveUpp(modelo.destino, 'D')"
+              >
+                <i class="bi bi-check-lg"></i>
+              </button>
+              <input
+                type="text"
+                id="txtUPPDestino"
+                name="destino"
+                #destinoCtrl="ngModel"
+                class="form-control"
+                [class.is-invalid]="destinoCtrl.invalid && (destinoCtrl.touched || formSolicitud.submitted)"
+                placeholder="Clave de UPP/PSG del destino"
+                [(ngModel)]="modelo.destino"
+                required
+              />
+            </div>
+            @if (destinoCtrl.invalid && (destinoCtrl.touched || formSolicitud.submitted)) {
+              <div class="text-danger small mt-1">Ingresa la clave de UPP/PSG de destino.</div>
+            }   
+            @if (datosUppDestino) {
+              <div class="card mt-2">
+                <div class="card-body py-2 small">
+                  <div><strong>Productor:</strong> {{ datosUppDestino.nombreProductor }}</div>
+                  <div><strong>Predio:</strong> {{ datosUppDestino.nombrePredio }}</div>
+                  <div><strong>Ubicación:</strong> {{ datosUppDestino.ubicacion }}</div>
+                  <div>
+                    <strong>Municipio / Localidad:</strong>
+                    {{ datosUppDestino.nombreMunicipio }} - {{ datosUppDestino.nombreLocalidad }}
+                  </div>
+                  <div><strong>Estado:</strong> {{ datosUppDestino.nombreEstado }}</div>
+                  <div>
+                    <strong>Zona:</strong> {{ datosUppDestino.tipoZona }} |
+                    <strong>Estatus:</strong> {{ datosUppDestino.tipoEstatus }}
+                  </div>
+                </div>
+              </div>
+            }            
+
+            @if (alertaDestino) {
+              <div class="alert alert-success mt-2 mb-0 text-center py-2">
+                {{ alertaDestino }}
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Resto del trámite -->
+        @if (mostrarContinuarTramite) {
+          <div class="mt-4">
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label for="correoElectronico" class="form-label">Correo electrónico:</label>
+                <input
+                  id="correoElectronico"
+                  name="correoElectronico"
+                  #correoCtrl="ngModel"
+                  type="email"
+                  class="form-control"
+                  [class.is-invalid]="correoCtrl.invalid && (correoCtrl.touched || formSolicitud.submitted)"
+                  placeholder="usuario@ejemplo.com"
+                  [(ngModel)]="modelo.correoElectronico"
+                  [pattern]="patronCorreo"
+                />
+                @if (correoCtrl.invalid && (correoCtrl.touched || formSolicitud.submitted)) {
+                  <div class="invalid-feedback">
+                    Ingresa un correo electrónico válido (ej. usuario@ejemplo.com).
+                  </div>
+                }                                
+              </div>
+              
+              <div class="col-12 col-md-6">
+                <label for="numeroCelular" class="form-label">Número de celular:</label>
+                <input
+                  id="numeroCelular"
+                  name="numeroCelular"
+                  #celularCtrl="ngModel"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="10"
+                  class="form-control"
+                  [class.is-invalid]="celularCtrl.invalid && (celularCtrl.touched || formSolicitud.submitted)"
+                  placeholder="9999999999 (Sólo números sin espacios o guiones a 10 posiciones)"
+                  [(ngModel)]="modelo.numeroCelular"
+                  (ngModelChange)="onCelularInput($event)"
+                  [pattern]="patronCelular"               
+                />
+                @if (celularCtrl.invalid && (celularCtrl.touched || formSolicitud.submitted)) {
+                  <div class="invalid-feedback">
+                    El número de celular debe tener exactamente 10 dígitos numéricos.
+                  </div>
+                }                 
+              </div>
+            </div>
+
+            <h6 class="mt-4 mb-2 text-center fw-bold text-uppercase">Datos de la movilización</h6>
+
+            <div class="row g-3 mb-2">
+              <div class="col-12 col-md-4">
+                <label for="tipoMovilizacion" class="form-label">Motivo:</label>
+                <input
+                  type="text"
+                  id="tipoMovilizacion"
+                  name="tipoMovilizacion"
+                  class="form-control"
+                  [value]="etiquetaMotivoTraslado"
+                  readonly
+                />
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="guiaTraslado" class="form-label">Guía de traslado:</label>
+                <input
+                  id="guiaTraslado"
+                  name="guiaTraslado"
+                  type="text"
+                  class="form-control"
+                  placeholder="Guía de traslado"
+                  [(ngModel)]="modelo.guiaTraslado"
+                  required
+                />
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="folioREEMO" class="form-label">REEMO:</label>
+                <input
+                  id="folioREEMO"
+                  name="folioREEMO"
+                  type="text"
+                  class="form-control"
+                  placeholder="Folio REEMO"
+                  [(ngModel)]="modelo.folioReemo"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="row g-3 mb-2">
+              <div class="col-12 col-md-4">
+                <label for="tipoGanado" class="form-label">Tipo de Ganado:</label>
+                <select
+                  id="tipoGanado"
+                  name="tipoGanado"
+                  class="form-select"
+                  [(ngModel)]="modelo.tipoGanado"
+                  required
+                >
+                  <option [ngValue]="null">Seleccione...</option>
+                  <option [ngValue]="1">Bovino</option>
+                  <option [ngValue]="2">Ovino</option>
+                  <option [ngValue]="3">Caprino</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="hembras" class="form-label">Hembras:</label>
+                <input
+                  id="hembras"
+                  name="hembrasMovilizar"
+                  #hembrasCtrl="ngModel"
+                  type="number"
+                  min="0"
+                  class="form-control"
+                  [class.is-invalid]="hembrasCtrl.invalid && (hembrasCtrl.touched || formSolicitud.submitted)"
+                  [(ngModel)]="modelo.hembrasMovilizar"
+                  required
+                />
+                @if (hembrasCtrl.invalid && (hembrasCtrl.touched || formSolicitud.submitted)) {
+                  <div class="invalid-feedback">Ingresa un número igual o mayor a 0.</div>
+                }                 
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="machos" class="form-label">Machos:</label>
+                <input
+                  id="machos"
+                  name="machosMovilizar"
+                  #machosCtrl="ngModel"
+                  type="number"
+                  min="0"
+                  class="form-control"
+                  [class.is-invalid]="machosCtrl.invalid && (machosCtrl.touched || formSolicitud.submitted)"
+                  [(ngModel)]="modelo.machosMovilizar"
+                  required
+                />
+                @if (machosCtrl.invalid && (machosCtrl.touched || formSolicitud.submitted)) {
+                  <div class="invalid-feedback">Ingresa un número igual o mayor a 0.</div>
+                }                
+              </div>
+            </div>
+
+            <div class="row g-3 mb-2">
+              <div class="col-12 col-md-4">
+                <label for="marcaVehiculo" class="form-label">Marca del Vehículo:</label>
+                <input
+                  id="marcaVehiculo"
+                  name="marcaVehiculo"
+                  type="text"
+                  class="form-control"
+                  placeholder="Marca del Vehículo"
+                  [(ngModel)]="modelo.marcaVehiculo"
+                  required
+                />
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="numeroPlacas" class="form-label">Número de Placas:</label>
+                <input
+                  id="numeroPlacas"
+                  name="placasVehiculo"
+                  type="text"
+                  class="form-control"
+                  placeholder="Número de Placas"
+                  [(ngModel)]="modelo.placasVehiculo"
+                  required
+                />
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="nombreChofer" class="form-label">Nombre del Chofer:</label>
+                <input
+                  id="nombreChofer"
+                  name="nombreChofer"
+                  type="text"
+                  class="form-control"
+                  placeholder="Nombre del Chofer"
+                  [(ngModel)]="modelo.nombreChofer"
+                  required
+                />
+              </div>
+
+              <div class="col-12">
+                <label for="puntosVerificacion" class="form-label">
+                  Puntos de verificación en la ruta de ingreso y/o tránsito:
+                </label>
+                <input
+                  id="puntosVerificacion"
+                  name="puntosVerificacion"
+                  type="text"
+                  class="form-control"
+                  placeholder="Puntos de verificación en la ruta de ingreso y/o tránsito"
+                  [(ngModel)]="modelo.puntosVerificacion"
+                  required
+                />
+              </div>
+            </div>
+
+            <h6 class="mt-4 mb-2 text-center fw-bold text-uppercase">
+              Requerimientos para la movilización
+            </h6>
+
+            <div class="row g-3 mb-2">
+              <div class="col-12 col-md-4">
+                <label for="certificadoMovilizacion" class="form-label">Certificado Zoosanitario:</label>
+                <input
+                  id="certificadoMovilizacion"
+                  name="certificadoMovilizacion"
+                  type="text"
+                  class="form-control"
+                  placeholder="Certificado zoosanitario"
+                  [(ngModel)]="modelo.certificadoMovilizacion"
+                  required
+                />
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="dictamenTB" class="form-label">Dictamen negativo de Tb:</label>
+                <input
+                  id="dictamenTB"
+                  name="dictamenTb"
+                  type="text"
+                  class="form-control"
+                  placeholder="Dictamen negativo de Tb"
+                  [(ngModel)]="modelo.dictamenTb"
+                  required
+                />
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="dictamenBR" class="form-label">Dictamen negativo de Br:</label>
+                <input
+                  id="dictamenBR"
+                  name="dictamenBr"
+                  type="text"
+                  class="form-control"
+                  placeholder="Dictamen negativo de Br"
+                  [(ngModel)]="modelo.dictamenBr"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-4">
+                <label for="numeroFlejes" class="form-label">Folio de fleje:</label>
+                <input
+                  id="numeroFlejes"
+                  name="numeroFlejes"
+                  type="text"
+                  class="form-control"
+                  placeholder="Vehículo flejado"
+                  [(ngModel)]="modelo.numeroFlejes"
+                  required
+                />
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="factura" class="form-label">Factura:</label>
+                <input
+                  id="factura"
+                  name="factura"
+                  type="text"
+                  class="form-control"
+                  placeholder="Factura"
+                  [(ngModel)]="modelo.factura"
+                  required
+                />
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="marcajeCN" class="form-label">Marcaje CN:</label>
+                <input
+                  id="marcajeCN"
+                  name="marcajeCn"
+                  type="text"
+                  class="form-control"
+                  placeholder="Marcaje CN"
+                  [(ngModel)]="modelo.marcajeCn"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (erroresValidacion.length > 0) {
+          <div class="alert alert-warning mt-4 mb-0" role="alert">
+            <div class="text-center fw-semibold">
+              <i class="bi bi-exclamation-triangle me-1"></i>
+              Lista de errores
+            </div>
+            <ul class="mt-2 mb-0">
+              @for (error of erroresValidacion; track error) {
+                <li>{{ error }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+
+      <div class="card-footer bg-light d-flex justify-content-start">
+        <button
+          id="btnGuardar"
+          type="submit"
+          class="btn btn-light"
+          [disabled]="!mostrarContinuarTramite"
+        >
+          <i class="bi bi-floppy me-2"></i>
+          {{ guardando ? 'Guardando solicitud...' : 'Continuar con la carga de documentos' }}          
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Modal para alta de UPP/PSG y productor -->
+@if (mostrarModalUPP) {
+  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0, 0, 0, 0.5);">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Agregar UPP/PSG</h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModalUPP()"></button>
+        </div>
+
+        <div class="modal-body">
+          @if (!mostrarFormularioAltaUPP) {
+            <div class="alert alert-warning mb-0">
+              <div>
+                <i class="bi bi-info-circle me-2"></i>
+                La UPP/PSG que se mandó a validar no existe en el catálogo. Para continuar con el trámite deberá ingresar los datos de la UPP/PSG.
+              </div>
+              <div class="text-center mt-3">
+                <button type="button" class="btn btn-link text-decoration-none p-0" (click)="habilitarFormularioAltaUPP()">
+                  Continuar con el trámite
+                </button>
+              </div>
+            </div>
+          } @else {
+            <ul class="nav nav-tabs mb-3">
+              <li class="nav-item">
+                <button
+                  type="button"
+                  class="nav-link"
+                  [class.active]="pestanaModal === 'productor'"
+                  (click)="pestanaModal = 'productor'"
+                >
+                  Productor
+                </button>
+              </li>
+              <li class="nav-item">
+                <button
+                  type="button"
+                  class="nav-link"
+                  [class.active]="pestanaModal === 'upp'"
+                  (click)="pestanaModal = 'upp'"
+                >
+                  UPP/PSG
+                </button>
+              </li>
+            </ul>
+
+            @if (pestanaModal === 'productor') {
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="txtCURPProductor" class="form-label">CURP:</label>
+                  <input
+                    type="text"
+                    id="txtCURPProductor"
+                    name="curpProductor"
+                    class="form-control"
+                    maxlength="18"
+                    placeholder="Escribe la CURP del productor"
+                  />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="txtNombreProductor" class="form-label">Nombre:</label>
+                  <input type="text" id="txtNombreProductor" name="nombreProductor" class="form-control" />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="txtApellidoPaternoProductor" class="form-label">Apellido paterno:</label>
+                  <input type="text" id="txtApellidoPaternoProductor" name="apPaternoProductor" class="form-control" />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="txtApellidoMaternoProductor" class="form-label">Apellido materno:</label>
+                  <input type="text" id="txtApellidoMaternoProductor" name="apMaternoProductor" class="form-control" />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="cmbGeneroProductor" class="form-label">Género:</label>
+                  <select id="cmbGeneroProductor" name="generoProductor" class="form-select">
+                    <option value="">Seleccione...</option>
+                    <option value="M">Masculino</option>
+                    <option value="F">Femenino</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="txtCorreoProductor" class="form-label">Correo electrónico:</label>
+                  <input type="email" id="txtCorreoProductor" name="correoProductor" class="form-control" />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="txtCelularProductor" class="form-label">Número de celular:</label>
+                  <input type="text" id="txtCelularProductor" name="celularProductor" maxlength="10" class="form-control" />
+                </div>
+              </div>
+            } @else {
+              <div class="row g-3">
+                <div class="col-12 col-md-4">
+                  <label for="cmbUPPNuevaEstado" class="form-label">Estado:</label>
+                  <select id="cmbUPPNuevaEstado" name="estadoUpp" class="form-select">
+                    <option value="00">Seleccione un estado...</option>
+                    <option value="30">Veracruz</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="cmbUPPNuevaMunicipio" class="form-label">Municipio:</label>
+                  <select id="cmbUPPNuevaMunicipio" name="municipioUpp" class="form-select">
+                    <option value="000">Seleccione un municipio...</option>
+                    <option value="001">Acajete</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="cmbUPPNuevaLocalidad" class="form-label">Localidad:</label>
+                  <select id="cmbUPPNuevaLocalidad" name="localidadUpp" class="form-select">
+                    <option value="0000">Seleccione una localidad...</option>
+                    <option value="0001">Acajete</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="txtUPPNueva" class="form-label">Clave de la UPP/PSG:</label>
+                  <input type="text" id="txtUPPNueva" name="claveUppNueva" maxlength="12" class="form-control" readonly />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="txtUPPNuevaNombre" class="form-label">Nombre de la UPP/PSG:</label>
+                  <input type="text" id="txtUPPNuevaNombre" name="nombreUppNueva" class="form-control" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="txtUPPNuevaLatitud" class="form-label">Latitud:</label>
+                  <input type="number" id="txtUPPNuevaLatitud" name="latitudUpp" step="0.0001" class="form-control" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="txtUPPNuevaLongitud" class="form-label">Longitud:</label>
+                  <input type="number" id="txtUPPNuevaLongitud" name="longitudUpp" step="0.0001" class="form-control" />
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+        <div class="modal-footer">
+          @if (mostrarFormularioAltaUPP) {
+            <button type="button" class="btn btn-secondary" (click)="guardarUPP()">
+              <i class="bi bi-floppy me-2"></i>Guardar
+            </button>
+          }
+          <button type="button" class="btn btn-secondary" (click)="cerrarModalUPP()">
+            <i class="bi bi-x-circle me-2"></i>Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

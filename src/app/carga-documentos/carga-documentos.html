@@ -1,0 +1,129 @@
+<div class="container mt-3">
+  <div class="card shadow-sm">
+    <div class="card-header bg-secondary bg-gradient text-white rounded-top-2 d-flex justify-content-between align-items-center">
+      <h4 class="m-0">Permisos de internación - Carga de documentos</h4>
+      <span class="badge bg-light text-dark">Folio #{{ idSolicitud }}</span>
+    </div>
+
+    <div class="card-body">
+      <div class="row align-items-center">
+        <div class="col-12 col-md-6">
+          <label for="cmbDocumentos" class="form-label fw-semibold">Tipo de documento</label>
+          <select
+            id="cmbDocumentos"
+            class="form-select"
+            [(ngModel)]="idDocumentoSeleccionado"
+            [disabled]="catalogoDocumentos.length === 0"
+          >
+            @if (catalogoDocumentos.length === 0) {
+              <option [ngValue]="null">Todos los documentos han sido cargados</option>
+            }
+            @for (doc of catalogoDocumentos; track doc.idDocumento) {
+              <option [ngValue]="doc.idDocumento">{{ doc.descDocumento }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="col-12 mt-3 mt-md-0 col-md-6">
+          <label class="form-label fw-semibold d-block">Archivo (.jpg, .jpeg, .png, .pdf)</label>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <input
+              #fileInput
+              type="file"
+              id="documentoInput"
+              class="d-none"
+              accept=".jpg,.jpeg,.png,.pdf"
+              (change)="onArchivoSeleccionado($event)"
+            />
+            <label for="documentoInput" class="btn btn-secondary mb-0">
+              <i class="fa-solid fa-magnifying-glass me-1"></i>
+              Buscar documento
+            </label>
+            <span class="text-muted small">
+              {{ archivoSeleccionado ? archivoSeleccionado.name : 'Ningún archivo seleccionado' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      @if (archivoSeleccionado) {
+        <textarea
+          id="observaciones"
+          class="form-control mt-3"
+          rows="3"
+          [(ngModel)]="observaciones"
+          placeholder="Observaciones (opcional)"
+        ></textarea>
+      }
+
+      <div
+        class="p-3 alert w-100 mt-3 text-center mb-0"
+        [ngClass]="{
+          'alert-secondary': tipoAlerta === 'secondary',
+          'alert-success': tipoAlerta === 'success',
+          'alert-danger': tipoAlerta === 'danger'
+        }"
+      >
+        <i
+          class="fa me-2"
+          [ngClass]="{
+            'fa-pause': tipoAlerta === 'secondary',
+            'fa-check': tipoAlerta === 'success',
+            'fa-exclamation-triangle': tipoAlerta === 'danger'
+          }"
+        ></i>
+        {{ mensajeEstado }}
+      </div>
+
+      <div class="d-flex flex-column flex-md-row w-100 justify-content-start gap-2 mt-3">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="!archivoSeleccionado || !idDocumentoSeleccionado || subiendo"
+          (click)="subirDocumento()"
+        >
+          <i class="fa fa-upload me-2"></i>
+          {{ subiendo ? 'Subiendo...' : 'Subir documento' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          [disabled]="documentosCargados.length === 0"
+          (click)="finalizarTramite()"
+        >
+          <i class="fa fa-bars me-2"></i>Finalizar trámite
+        </button>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <p class="alert alert-dark p-2 text-center mt-2 mb-2">Documentos cargados</p>
+
+      <ul class="list-group">
+        @if (documentosCargados.length === 0) {
+          <li class="list-group-item text-muted text-center">
+            No hay documentos registrados para esta solicitud.
+          </li>
+        } @else {
+          @for (doc of documentosCargados; track doc.idSolicitudInternacionDocumento) {
+            <li class="list-group-item d-flex justify-content-between align-items-start">
+              <div class="ms-2 me-auto">
+                <div class="fw-bold">
+                  <i class="fa-regular fa-file-lines me-2"></i>
+                  {{ doc.tipoDocumento ?? 'Documento' }} —
+                  <span class="fw-normal text-secondary">{{ doc.nombreDocumento }}</span>
+                </div>
+                <small class="text-muted">{{ doc.observaciones || 'Sin observaciones' }}</small>
+              </div>
+              <span class="badge bg-secondary rounded-pill">
+                {{ doc.fechaCarga ? (doc.fechaCarga | date:'dd/MM/yyyy') : 'N/A' }}
+              </span>
+            </li>
+          }
+        }
+      </ul>
+    </div>
+  </div>
+</div>
+

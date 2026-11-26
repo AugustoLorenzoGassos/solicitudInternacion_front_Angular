@@ -1,0 +1,72 @@
+<div class="container mt-3">
+  <div class="card shadow-sm">
+    <div class="card-header bg-secondary bg-gradient text-white rounded-top-2">
+      <h4 class="m-0">Permisos de internación - Notificación</h4>
+    </div>
+
+    <div class="card-body">
+      @if (cargando) {
+        <div class="text-center p-4 text-muted">
+          <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+          Generando acuse de recepción...
+        </div>
+      } @else if (errorMensaje) {
+        <div class="alert alert-danger text-center mb-0">
+          <i class="fa fa-exclamation-triangle me-2"></i>{{ errorMensaje }}
+        </div>
+      } @else if (datos) {
+        <div class="container mt-2">
+          <div class="row align-items-center">
+            <div class="col-12 col-md-7 alert alert-success mb-3 mb-md-0">
+              <span class="d-block p-2 text-center">
+                <strong>
+                  Estimado: {{ datos.productor.nombreProductor }}
+                  {{ datos.productor.apellidoPaternoProductor }}
+                  {{ datos.productor.apellidoMaternoProductor }}
+                </strong>
+              </span>
+
+              <span class="d-block p-2">
+                Su trámite con folio
+                <strong>{{ datos.solicitud.idSolicitudInternacion }}</strong> fue recibido. Se le
+                estarán haciendo llegar notificaciones de la atención al
+                <strong>correo electrónico {{ datos.solicitud.correoElectronico }}</strong> y/o al
+                <strong>número de celular {{ datos.solicitud.numeroCelular }}</strong>.
+              </span>
+
+              <span class="d-block p-2 ms-2">
+                <strong><i class="fa fa-step-backward me-2"></i>Origen:</strong>
+                {{ datos.solicitud.origen }} en el municipio:
+                {{ datos.productor.nombreMunicipio }} y localidad:
+                {{ datos.productor.nombreLocalidad }}
+              </span>
+
+              <span class="d-block p-2 ms-2">
+                <strong><i class="fa fa-step-forward me-2"></i>Destino:</strong>
+                {{ datos.solicitud.destino }} en el municipio:
+                {{ datos.productorDestino.nombreMunicipio }} y localidad:
+                {{ datos.productorDestino.nombreLocalidad }}
+              </span>
+            </div>
+
+            <div class="col-12 col-md-5 text-center">
+              <p class="mb-2 fw-semibold">Escanea el código QR para dar seguimiento:</p>
+              <div class="d-inline-block p-2 bg-white border rounded shadow-sm mx-auto">
+                <canvas #qrCanvas></canvas>
+              </div>
+              <small class="d-block text-muted mt-1">
+                Folio #{{ datos.solicitud.idSolicitudInternacion }}
+              </small>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="card-footer d-flex justify-content-between">
+      <button type="button" class="btn btn-light border" (click)="iniciarNuevoTramite()">
+        <i class="fa fa-home me-2"></i>Iniciar nuevo trámite
+      </button>
+    </div>
+  </div>
+</div>
