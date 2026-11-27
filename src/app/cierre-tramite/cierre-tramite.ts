@@ -48,7 +48,7 @@ private readonly route = inject(ActivatedRoute);
   }
 
   cargarResumen(): void {
-    this.solicitudService.obtenerCierreTramite(this.idSolicitud).subscribe({
+    this.solicitudService.obtenerCierreTramitePublico(this.idSolicitud).subscribe({
       next: (res) => {
         this.datos = res;
         this.cargando = false;

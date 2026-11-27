@@ -38,6 +38,12 @@ export class SolicitudInternacion {
         return this.http.get<DatosCierreTramite>(`${this.apiUrl}/CerrarTramite/${id}`);
     }
     
+    obtenerCierreTramitePublico(id: number): Observable<DatosCierreTramite> {
+    return this.http.get<DatosCierreTramite>(
+        `${this.apiUrl}/CerrarTramitePublico/${id}`
+    );
+    }    
+
     obtenerListaSolicitudes():Observable<IlistaSolicitudes[]> {
         return this.http.get<IlistaSolicitudes[]>(`${this.apiUrl}/lista-solicitudes`, { withCredentials: true });
     }
